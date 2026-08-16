@@ -21,6 +21,7 @@ return [
 
     'allowed_origins' => [
     'http://localhost:5173',
+    'https://portfolio-rosy-iota-rk9w6cpl23.vercel.app',
 ],
 
     'allowed_origins_patterns' => [],
