@@ -57,9 +57,13 @@ class ProjectController extends Controller
                 $file
             );
 
-            $data['image'] = config('services.supabase.url')
+            $supabaseUrl = env('SUPABASE_URL');
+
+            $bucket = env('SUPABASE_BUCKET');
+
+            $data['image'] = rtrim($supabaseUrl, '/')
                 . '/storage/v1/object/public/'
-                . env('SUPABASE_BUCKET')
+                . $bucket
                 . '/'
                 . $path;
         }
@@ -101,9 +105,13 @@ class ProjectController extends Controller
                 $file
             );
 
-            $data['image'] = config('services.supabase.url')
+            $supabaseUrl = env('SUPABASE_URL');
+
+            $bucket = env('SUPABASE_BUCKET');
+
+            $data['image'] = rtrim($supabaseUrl, '/')
                 . '/storage/v1/object/public/'
-                . env('SUPABASE_BUCKET')
+                . $bucket
                 . '/'
                 . $path;
         }
