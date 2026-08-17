@@ -5,7 +5,6 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Models\Project;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Storage;
 
 class ProjectController extends Controller
 {
@@ -36,7 +35,7 @@ class ProjectController extends Controller
     {
         $data = $request->validate([
             'title' => ['required', 'string', 'max:255'],
-            'image' => ['nullable', 'image', 'mimes:jpeg,png,jpg,webp', 'max:5120'],
+            'image' => ['nullable', 'url', 'max:1000'],
             'description' => ['required', 'string'],
             'technologies' => ['nullable', 'array'],
             'technologies.*' => ['string', 'max:100'],
@@ -49,24 +48,7 @@ class ProjectController extends Controller
         /*
          * Upload da imagem para o Supabase Storage.
          */
-        if ($request->hasFile('image')) {
-            $file = $request->file('image');
-
-            $path = Storage::disk('supabase')->putFile(
-                'projects',
-                $file
-            );
-
-            $supabaseUrl = env('SUPABASE_URL');
-
-            $bucket = env('SUPABASE_BUCKET');
-
-            $data['image'] = rtrim($supabaseUrl, '/')
-                . '/storage/v1/object/public/'
-                . $bucket
-                . '/'
-                . $path;
-        }
+        
 
         $project = Project::create($data);
 
@@ -83,7 +65,7 @@ class ProjectController extends Controller
     {
         $data = $request->validate([
             'title' => ['sometimes', 'required', 'string', 'max:255'],
-            'image' => ['nullable', 'image', 'mimes:jpeg,png,jpg,webp', 'max:5120'],
+            'image' => ['nullable', 'url', 'max:1000'],
             'description' => ['sometimes', 'required', 'string'],
             'technologies' => ['nullable', 'array'],
             'technologies.*' => ['string', 'max:100'],
@@ -97,24 +79,7 @@ class ProjectController extends Controller
          * Se uma nova imagem foi enviada,
          * fazemos o upload para o Supabase.
          */
-        if ($request->hasFile('image')) {
-            $file = $request->file('image');
-
-            $path = Storage::disk('supabase')->putFile(
-                'projects',
-                $file
-            );
-
-            $supabaseUrl = env('SUPABASE_URL');
-
-            $bucket = env('SUPABASE_BUCKET');
-
-            $data['image'] = rtrim($supabaseUrl, '/')
-                . '/storage/v1/object/public/'
-                . $bucket
-                . '/'
-                . $path;
-        }
+        
 
         $project->update($data);
 
