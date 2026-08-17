@@ -33,6 +33,11 @@ class ProjectController extends Controller
      */
     public function store(Request $request)
     {
+
+    \Log::info('PROJECT STORE IMAGE', [
+        'image' => $request->input('image'),
+    ]);
+
         $data = $request->validate([
             'title' => ['required', 'string', 'max:255'],
             'image' => ['nullable', 'url', 'max:1000'],
