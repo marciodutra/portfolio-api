@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Models\Project;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
 
 class ProjectController extends Controller
 {
@@ -33,32 +34,42 @@ class ProjectController extends Controller
      */
     public function store(Request $request)
     {
+        try {
+            $data = $request->validate([
+                'title' => ['required', 'string', 'max:255'],
+                'image' => ['nullable', 'url', 'max:1000'],
+                'description' => ['required', 'string'],
+                'technologies' => ['nullable', 'array'],
+                'technologies.*' => ['string', 'max:100'],
+                'link' => ['nullable', 'url', 'max:255'],
+                'github' => ['nullable', 'url', 'max:255'],
+                'active' => ['nullable', 'boolean'],
+                'order' => ['nullable', 'integer'],
+            ]);
 
-    dd($request->all());
+            $project = Project::create($data);
 
-        $data = $request->validate([
-            'title' => ['required', 'string', 'max:255'],
-            'image' => ['nullable', 'url', 'max:1000'],
-            'description' => ['required', 'string'],
-            'technologies' => ['nullable', 'array'],
-            'technologies.*' => ['string', 'max:100'],
-            'link' => ['nullable', 'url', 'max:255'],
-            'github' => ['nullable', 'url', 'max:255'],
-            'active' => ['nullable', 'boolean'],
-            'order' => ['nullable', 'integer'],
-        ]);
+            return response()->json([
+                'message' => 'Projeto criado com sucesso.',
+                'project' => $project,
+            ], 201);
 
-        /*
-         * Upload da imagem para o Supabase Storage.
-         */
-        
+        } catch (\Throwable $e) {
 
-        $project = Project::create($data);
+            Log::error('Erro ao criar projeto', [
+                'message' => $e->getMessage(),
+                'file' => $e->getFile(),
+                'line' => $e->getLine(),
+                'trace' => $e->getTraceAsString(),
+            ]);
 
-        return response()->json([
-            'message' => 'Projeto criado com sucesso.',
-            'project' => $project,
-        ], 201);
+            return response()->json([
+                'message' => 'Erro ao criar projeto.',
+                'error' => $e->getMessage(),
+                'file' => $e->getFile(),
+                'line' => $e->getLine(),
+            ], 500);
+        }
     }
 
     /**
@@ -77,12 +88,6 @@ class ProjectController extends Controller
             'active' => ['nullable', 'boolean'],
             'order' => ['nullable', 'integer'],
         ]);
-
-        /*
-         * Se uma nova imagem foi enviada,
-         * fazemos o upload para o Supabase.
-         */
-        
 
         $project->update($data);
 
